@@ -14,7 +14,7 @@ import { validateCreateData } from './interfaces/department.types';
 import { GetAllDepartment } from './dto/get-department.dto';
 import puppeteer from 'puppeteer';
 import moment from 'moment'
-import { action, m_master_department, Prisma } from '../../generated/department';
+import { action, m_master_department, Prisma } from '@prisma/client';
 
 @Injectable()
 export class DepartmentService {
@@ -104,7 +104,7 @@ export class DepartmentService {
         userdata,
         PreviousData: existing,
       };
-      this.serviceRelatedFunctions.logFunction(logParams);
+      await this.serviceRelatedFunctions.logFunction(logParams);
 
 
 
@@ -218,7 +218,6 @@ export class DepartmentService {
     try {
       await this.serviceRelatedFunctions.existingUserCheck(userData)
       const existdep = await this.serviceRelatedFunctions.getDepartmentRecord(depid, userData.license_id)
-      console.log(existdep?.id)
       this.serviceRelatedFunctions.departmentStatusCheck(existdep, false, "No activate record found with the existing department id")
       const data = await this.serviceRelatedFunctions.updateDepartmentStatus(depid, userData, false)
 
@@ -251,7 +250,7 @@ export class DepartmentService {
         userdata: userData
       }
       await this.serviceRelatedFunctions.logFunction(logParameter)
-      return { "message": "deactivated successfully", "data": data }
+      return { "message": "activated successfully", "data": data }
     }
 
 
@@ -295,21 +294,20 @@ export class DepartmentService {
         const safeSearch = search.replace(/'/g, "''");
         baseQuery += `
         AND (
-          d.name LIKE ${safeSearch}
-          OR d.code LIKE ${safeSearch}
-          OR d.description LIKE '%${safeSearch}
-          OR CONCAT(u_created.first_name, ' ', u_created.last_name) LIKE ${safeSearch}
-          OR CONCAT(u_modified.first_name, ' ', u_modified.last_name) LIKE ${safeSearch}
+          d.name LIKE '%${safeSearch}%'
+          OR d.code LIKE '%${safeSearch}%'
+          OR d.description LIKE '%${safeSearch}%'
+          OR CONCAT(u_created.first_name, ' ', u_created.last_name) LIKE '%${safeSearch}%'
         )
       `;
       }
 
      
 
-      if (name) baseQuery += ` AND d.name LIKE '%${name}%'`;
-      if (code) baseQuery += ` AND d.code LIKE '%${code}%'`;
-      if (description) baseQuery += ` AND d.description LIKE '%${description}%'`;
-      if(change_description) baseQuery += `AND d.change_description LIKE '%${change_description}%'`
+      if (name) baseQuery += ` AND d.name LIKE '%${name.replace(/'/g, "''")}%'`;
+      if (code) baseQuery += ` AND d.code LIKE '%${code.replace(/'/g, "''")}%'`;
+      if (description) baseQuery += ` AND d.description LIKE '%${description.replace(/'/g, "''")}%'`;
+      if(change_description) baseQuery += ` AND d.change_description LIKE '%${change_description.replace(/'/g, "''")}%'`
 
       if (status === '1') baseQuery += ` AND d.status = 1`;
       else if (status === '0') baseQuery += ` AND d.status = 0`;
@@ -352,129 +350,7 @@ export class DepartmentService {
     }
   }
 
-
-// async getAllDepartments({generatePdfDto,loggedInUserDataValues,}: {generatePdfDto;loggedInUserDataValues: userData;}) {
-//   try {
-//   await this.serviceRelatedFunctions.existingUserCheck(loggedInUserDataValues);
-//   const licenseId = loggedInUserDataValues.license_id;
-//   const {search,name,code,description,status,created_by_id,modified_by_id,sort_column,sort_order,createdBy,modifiedBy} = generatePdfDto || {};
- 
-//   const columnsValue = generatePdfDto?.columns;
-//   const requestedColumns: string[] =
-//     typeof columnsValue === 'string' && columnsValue.trim() !== ''
-//       ? columnsValue
-//           .split(',')
-//           .map((col: string) => col.trim())
-//           .filter(Boolean)
-//       : [];
-//   if (requestedColumns.length === 0) {
-//     throw new ConflictException(
-//       `Invalid columns request. You sent an empty column string.Please provide at least one valid column.`,
-//     );
-//   }
-      
-//   const PDF_COLUMNS_LIMIT=6;
-//   if (requestedColumns.length>PDF_COLUMNS_LIMIT){
-//     throw new ConflictException(`Maximum selection of columns for pdf is ${PDF_COLUMNS_LIMIT}`);
-//   }
-//   const createdByIds =created_by_id?.split('.').map((id) => Number(id)).filter((id) => !isNaN(id)) || [];
-//   const modifiedByIds =modified_by_id?.split('.').map((id) => Number(id)).filter((id) => !isNaN(id)) || [];
- 
-//   let statusValue: boolean | undefined;
-//   if (status === '1') {
-//     statusValue = true;
-//   }
-//   if (status === '0') {
-//     statusValue = false;
-//   }
- 
-//   const allowedColumns = [
-//     'd.id',
-//     'd.name',
-//     'd.code',
-//     'd.description',
-//     "CASE WHEN d.status = 1 THEN 'Active' WHEN d.status = 0 THEN 'InActive' ELSE '-' END AS status",
-//     'd.created_on',
-//     "CONCAT(u_created.first_name, ' ', u_created.last_name) AS created_by",
-//     'd.modified_on',
-//     "CONCAT(u_modified.first_name, ' ', u_modified.last_name) AS modified_by",
-//   ];
- 
- 
-//   const invalidColumns = requestedColumns.filter(col => !allowedColumns.some(aCol => aCol.toLowerCase().endsWith(col.toLowerCase())));
- 
-//   if (invalidColumns.length > 0) {
-//     throw new ConflictException(
-//       `Invalid columns requested: [${invalidColumns.join(', ',)}].`,
-//     );
-//   }
-//   //console.log({invalidColumns});
- 
-//   const selectedColumns =
-//   requestedColumns.length > 0
-//     ? allowedColumns.filter((col) =>
-//           requestedColumns.some((reqCol) => col.includes(reqCol)),)
-//     :[];
-//   //console.log({selectedColumns})
-//   const select = selectedColumns.join(', ');
- 
-//   const conditions: string[] = [];
-//   if (licenseId ) conditions.push(`d.license_id = ${licenseId}`);
-//   if (search) conditions.push(`(d.name LIKE '%${search}%' OR d.code LIKE '%${search}%' OR d.description LIKE '%${search}%'OR CONCAT(u_created.first_name, ' ', u_created.last_name) LIKE '%${search}%' OR CONCAT(u_modified.first_name, ' ', u_modified.last_name) LIKE '%${search}% )`,);
-//   if (name) conditions.push(`d.name LIKE '%${name}%'`);
-//   if (code) conditions.push(`d.code LIKE '%${code}%'`);
-//   if (description) conditions.push(`d.description LIKE '%${description}%'`);
-//   if (statusValue !== undefined) conditions.push(`d.status = ${statusValue ? 1 : 0}`);
-//   if (createdByIds.length > 0) conditions.push(`d.created_by_id IN (${createdByIds.join(',')})`);
-//   if (modifiedByIds.length > 0) conditions.push(`d.modified_by_id IN (${modifiedByIds.join(',')})`);
-//   if (createdBy) conditions.push(`CONCAT(u_created.first_name, ' ', u_created.last_name) LIKE '%${createdBy}%'`);
-//   if (modifiedBy) conditions.push(`CONCAT(u_modified.first_name, ' ', u_modified.last_name) LIKE '%${modifiedBy}%'`);
- 
- 
- 
-//   const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-//   const allowedSortColumns = [
-//       'name',
-//       'code',
-//       'description',
-//       'status',
-//       'created_on',
-//       'modified_on',
-//       'created_by',
-//       'modified_by'
-//     ];
-    
-//     const sortColumn = allowedSortColumns.includes(sort_column || '')
-//       ? sort_column
-//       : 'd.created_on';
-//     const sortOrder = (sort_order || 'asc').toLowerCase() === 'desc' ? 'DESC' : 'ASC';
- 
-//   const query = `
-//     SELECT ${select}
-//     FROM department d
-//     JOIN user_information u_created
-//       ON d.created_by_id = u_created.id
-//     LEFT JOIN user_information u_modified
-//       ON d.modified_by_id = u_modified.id
-//     ${where}
-//     ORDER BY ${sortColumn} ${sortOrder};
-//   `;
-// console.log(query)
-//   const data =await this.prismaService.$queryRawUnsafe<any[]>(query)
- 
-//   return {
-//       data,
-//       requestedColumns,
-//     };
-//   }catch(error) {
-//     throw error;
-//   }
-// }
-
-
-
+  async generateTablePDF(data: any[], fileName: string, columns: string[]): Promise<Buffer> {
+    return await this.serviceRelatedFunctions.generateTablePDF(data, fileName, columns);
+  }
 }
-
-
-
-

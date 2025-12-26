@@ -1,4 +1,4 @@
-import { action } from "generated/department"
+import { action } from "@prisma/client";
 import { ResponseDto } from "../dto/responsedto"
 export interface logParam{
         department:ResponseDto,

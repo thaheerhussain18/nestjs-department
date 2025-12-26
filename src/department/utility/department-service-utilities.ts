@@ -1,14 +1,13 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
-import { log } from "console";
 import { PrismaService } from "../../prismaservice";
 import { userData } from "../interfaces/department.types";
 import { logParam } from "../interfaces/department.types";
 import { ValidateUpdateData } from "../interfaces/department.types";
 import { nameAndCodeCheckExistsParamsInterface } from '../interfaces/department.types';
-import { m_master_department_log } from "generated/department";
 import { validateCreateData } from "../interfaces/department.types";
 import puppeteer from "puppeteer";
 import moment from "moment";
+import { m_master_department_log } from "@prisma/client";
 @Injectable()
 export class DepartmentServiceRelatedFunctions {
 
@@ -52,7 +51,7 @@ return await this.prismaService.m_master_department.findFirst({where:{id:depid,l
 }
 
     departmentStatusCheck=(record,flag:boolean,message:string)=>{
-      if(record?.status==flag){
+      if(record?.status===flag){
         throw new ConflictException(message)
       }
     }
@@ -192,11 +191,6 @@ return await this.prismaService.m_master_department.findFirst({where:{id:depid,l
       changesDetected = true;
       changeDescription += `Description changed from ${existing.description} to ${description}. `;
     }
-
-    // console.log('Changes Detected:', changesDetected);
-    // if (changesDetected) {
-    //   console.log('Change Description:', changeDescription);
-    // }
     return changeDescription;
   }
 
@@ -237,13 +231,13 @@ return await this.prismaService.m_master_department.findFirst({where:{id:depid,l
       const browser = await puppeteer.launch({
         headless: true, // Opt in to the new headless mode,
         args: ['--no-sandbox'],
-        executablePath: process.env.FILE_GENERATION_CHROME_PATH,
+        executablePath: process.env.FILE_GENERATION_CHROME_PATH || undefined, // Let Puppeteer use default if not set
       });
 
       const page = await browser.newPage();
 
       // Define some constants for layout and styling
-      const mainHeader = 'SyncOffice';
+      const mainHeader = 'Department Report';
       const currentDate = moment().format('DD-MM-YYYY');
 
       // Define the header template

@@ -50,7 +50,7 @@ export class GetAllDepartment {
     enum: Object.values(SORT_COLUMN), })
     @IsOptional()
     @IsEnum(SORT_COLUMN)
-    order:SORT_COLUMN
+    order?:SORT_COLUMN
 
      // ✅ ADD THESE for your log table:
   @ApiProperty({ required: false })

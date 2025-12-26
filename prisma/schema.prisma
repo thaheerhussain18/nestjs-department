@@ -6,12 +6,10 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/department"
 }
 
 datasource db {
   provider = "mysql"
-  url      = env("DATABASE_URL")
 }
 model user_credentials{
   id Int @id @default(autoincrement())

@@ -18,7 +18,11 @@ export enum invalid_caseTypeEnum {
     MIN='min',
     MAX='max',
     REGEX='regex',
-    MISSING='missing'
+    MISSING='missing',
+    MIN_VALID='min_valid',
+    MAX_VALID='max_valid',
+    MIN_EXACT='min_exact',
+    MAX_EXACT='max_exact'
 }
 
 export interface validData{

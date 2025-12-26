@@ -1,0 +1,33 @@
+{
+  "name": "jest-html-report-pro",
+  "version": "1.0.0",
+  "description": "Professional HTML test report generator with interactive charts for Jest test results",
+  "main": "index.js",
+  "bin": {
+    "jest-html-report": "cli.js"
+  },
+  "scripts": {
+    "test": "echo \"No tests yet\" && exit 0"
+  },
+  "keywords": [
+    "jest",
+    "test",
+    "report",
+    "html",
+    "chart",
+    "visualization",
+    "testing",
+    "coverage"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/jest-html-report-pro.git"
+  }
+}

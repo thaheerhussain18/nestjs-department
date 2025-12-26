@@ -31,6 +31,38 @@ export const generateInvalidCase = (
                 isValid: true,
             });
             break;
+        case 'min_exact':
+            brokenValue = generateRandomRegexString({
+                regex,
+                minLength: rule.MIN_LENGTH,
+                maxLength: rule.MIN_LENGTH,
+                isValid: true,
+            });
+            break;
+        case 'max_exact':
+            brokenValue = generateRandomRegexString({
+                regex,
+                minLength: rule.MAX_LENGTH,
+                maxLength: rule.MAX_LENGTH,
+                isValid: true,
+            });
+            break;
+        case 'min_valid':
+            brokenValue = generateRandomRegexString({
+                regex,
+                minLength: rule.MIN_LENGTH,
+                maxLength: rule.MIN_LENGTH + 1,
+                isValid: true,
+            });
+            break;
+        case 'max_valid':
+            brokenValue = generateRandomRegexString({
+                regex,
+                minLength: rule.MAX_LENGTH - 1,
+                maxLength: rule.MAX_LENGTH,
+                isValid: true,
+            });
+            break;
         case 'regex':
             brokenValue = generateRandomRegexString({
                 regex,

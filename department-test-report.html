@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Module Test Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; min-height: 100vh; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; text-align: center; position: relative; overflow: hidden; }
+        .header::before { content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%); animation: pulse 15s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; position: relative; z-index: 1; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .header .subtitle { font-size: 1.2em; opacity: 0.95; position: relative; z-index: 1; }
+        .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; padding: 40px; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); }
+        .stat-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; transition: all 0.3s; position: relative; overflow: hidden; }
+        .stat-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .stat-card .number { font-size: 3em; font-weight: bold; color: #667eea; margin: 15px 0; }
+        .stat-card .label { color: #666; font-size: 1em; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; }
+        .charts-section { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; padding: 40px; background: #f8f9fa; }
+        .chart-container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .chart-title { font-size: 1.3em; color: #333; margin-bottom: 20px; text-align: center; font-weight: 600; }
+        .content { padding: 40px; }
+        .functionality { margin-bottom: 45px; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); transition: all 0.3s; }
+        .functionality:hover { box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .functionality-title { font-size: 1.6em; color: #333; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 3px solid; border-image: linear-gradient(90deg, #667eea 0%, #764ba2 100%) 1; display: flex; align-items: center; }
+        .functionality-title .emoji { margin-right: 12px; font-size: 1.2em; }
+        .test-category { margin-bottom: 30px; padding-left: 25px; }
+        .category-title { font-size: 1.3em; color: #555; margin-bottom: 18px; font-weight: 600; position: relative; padding-left: 15px; }
+        .category-title::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 4px; height: 70%; background: linear-gradient(180deg, #667eea 0%, #764ba2 100%); border-radius: 2px; }
+        .test-item { display: flex; align-items: center; padding: 15px 20px; margin: 10px 0; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 8px; transition: all 0.3s; }
+        .test-item.pass { border-left: 4px solid #28a745; }
+        .test-item.fail { border-left: 4px solid #dc3545; }
+        .test-item:hover { background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%); transform: translateX(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .test-item .icon { font-size: 1.8em; margin-right: 18px; animation: checkmark 0.5s ease-in-out; }
+        @keyframes checkmark { 0% { transform: scale(0); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .test-item .icon.pass { color: #28a745; }
+        .test-item .icon.fail { color: #dc3545; }
+        .test-item .text { flex: 1; color: #333; font-size: 1.05em; }
+        .footer { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; color: white; }
+        .pass-badge { background: #28a745; color: white; padding: 15px 35px; border-radius: 30px; font-weight: bold; display: inline-block; font-size: 1.2em; box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3); animation: pulse-badge 2s infinite; }
+        .fail-badge { background: #dc3545; }
+        @keyframes pulse-badge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px; }
+        .mini-stat { background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; }
+        .mini-stat-value { font-size: 1.5em; font-weight: bold; }
+        .mini-stat-label { font-size: 0.9em; opacity: 0.9; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Department Module Test Report</h1>
+            <div class="subtitle">Complete Unit Test Coverage for Department Module</div>
+        </div>
+        
+        <div class="summary">
+            <div class="stat-card">
+                <div class="label">Total Tests</div>
+                <div class="number">79</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Passed Tests</div>
+                <div class="number" style="color: #28a745;">79</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Failed Tests</div>
+                <div class="number" style="color: #dc3545;">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Success Rate</div>
+                <div class="number" style="color: #28a745;">100%</div>
+            </div>
+        </div>
+
+        
+        <div class="charts-section">
+            <div class="chart-container">
+                <div class="chart-title">Test Distribution by Category</div>
+                <canvas id="categoryChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">Tests by Functionality</div>
+                <canvas id="functionalityChart"></canvas>
+            </div>
+        </div>
+        
+        
+        <div class="content">
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">👤</span> constructor</div>
+                
+                <div class="test-category">
+                    <div class="category-title">General</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw error when DATABASE_URL is not set</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should not throw error when DATABASE_URL is empty string (falsy but defined)</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">🔍</span> existingUserCheck()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should not throw error when user exists</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw NotFoundException when user does not exist</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw error when database fails</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">✏️</span> nameAndCodeCheckExits()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should not throw when name and code are unique</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when name already exists</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when code already exists</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when database error occurs</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Edge Cases</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should handle case-insensitive name check</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">📄</span> nameAndCodeCheckExitsUpdate()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should not throw when updating to unique name</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should not throw when keeping same name for same department</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when another department has same name</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when another department has same code</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when database error occurs during update check</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">🔄</span> getDepartmentRecord()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return department when found</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Edge Cases</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return null when department not found</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">⚡</span> departmentStatusCheck()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should not throw when activating inactive department</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should not throw when deactivating active department</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when activating already active department</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when deactivating already inactive department</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">✅</span> updateDepartmentStatus()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should activate department successfully</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should deactivate department successfully</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">📝</span> validateCreateData()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return validated data when all fields provided</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Edge Cases</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should handle optional description</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should handle all fields when defined</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">📊</span> validateUpdateData()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should add modified metadata to update data</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Edge Cases</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should preserve all update fields</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should handle partial updates - only name</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should handle partial updates - only code</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should handle partial updates - only description</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">🔗</span> logFunction()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should create log entry for create action</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should create log entry for modified action</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should create log entry for activate/deactivate actions</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should create log entry for Download action</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when log creation fails</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Edge Cases</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should handle optional description field</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">👤</span> Integration Tests - Multiple Methods</div>
+                
+                <div class="test-category">
+                    <div class="category-title">General</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should validate complete create flow</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should validate complete update flow</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">🔍</span> create()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should create department when all validations pass</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when no data provided</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when name already exists</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw NotFoundException when user does not exist</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">✏️</span> getDepartmentByID()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return department when it exists</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when department ID is not provided</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Edge Cases</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return null when department not found</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">📄</span> update()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should update department when validation passes</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when nothing to update</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when department not found</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">🔄</span> departmentFindAll()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return departments with default pagination</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should handle search parameter</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Edge Cases</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return empty array when no departments found</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">⚡</span> deactivate()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should deactivate department successfully</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when department already deactivated</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">✅</span> activate()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should activate department successfully</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">📝</span> departmentLogFindAll()</div>
+                
+                <div class="test-category">
+                    <div class="category-title">General</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return department logs with default pagination</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">📊</span> root</div>
+                
+                <div class="test-category">
+                    <div class="category-title">General</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return "Hello World!"</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">🔗</span> create() - POST /department</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should create department and return result</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when service throws ConflictException</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw error when service fails</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Edge Cases</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should handle empty description field</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">👤</span> findAll() - GET /department</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return all departments with pagination</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should handle empty query parameters</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should handle search filter</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Edge Cases</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return empty array when no departments exist</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">🔍</span> findOne() - GET /department/:id</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return department by ID</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw when department not found</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when ID is invalid</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">✏️</span> update() - PATCH /department/:id</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should update department and return result</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when nothing to update</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw NotFoundException when department does not exist</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">📄</span> deactive() - PATCH /department/deactivate/:id</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should deactivate department successfully</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when department already deactivated</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">🔄</span> activate() - PATCH /department/activate/:id</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should activate department successfully</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Error Paths</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should throw ConflictException when department already activated</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">⚡</span> findLogAll() - GET /department/logs</div>
+                
+                <div class="test-category">
+                    <div class="category-title">General</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return department logs with pagination</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="functionality">
+                <div class="functionality-title"><span class="emoji">✅</span> downloadDepartmentPDF() - GET /department/download-pdf</div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path - Download PDF</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should generate and return PDF when isDownload is true</div>
+                    </div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should use default columns when none specified</div>
+                    </div>
+                    
+                </div>
+                
+                <div class="test-category">
+                    <div class="category-title">Happy Path - Return JSON</div>
+                    
+                    <div class="test-item passed">
+                        <div class="icon passed">✓</div>
+                        <div class="text">should return JSON data when isDownload is false</div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+        </div>
+        
+        <div class="footer">
+            <div class="pass-badge ">✓ ALL TESTS PASSED</div>
+            <div class="stats-grid">
+                <div class="mini-stat">
+                    <div class="mini-stat-value">27</div>
+                    <div class="mini-stat-label">Functionalities</div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-stat-value">79/79</div>
+                    <div class="mini-stat-label">Pass Rate</div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-stat-value">100%</div>
+                    <div class="mini-stat-label">Success</div>
+                </div>
+            </div>
+            <p style="margin-top: 20px; opacity: 0.9;">Generated with Jest HTML Report Pro | Powered by Chart.js</p>
+        </div>
+    </div>
+
+    <script>
+        
+        // Category Distribution Chart
+        const categoryCtx = document.getElementById("categoryChart").getContext("2d");
+        new Chart(categoryCtx, {
+            type: "doughnut",
+            data: {
+                labels: ["Happy Path", "Error Paths", "Edge Cases"],
+                datasets: [{
+                    data: [33, 26, 13],
+                    backgroundColor: [
+                        "rgba(102, 126, 234, 0.8)",
+                        "rgba(118, 75, 162, 0.8)",
+                        "rgba(40, 167, 69, 0.8)"
+                    ],
+                    borderColor: [
+                        "rgba(102, 126, 234, 1)",
+                        "rgba(118, 75, 162, 1)",
+                        "rgba(40, 167, 69, 1)"
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: { font: { size: 14 }, padding: 15 }
+                    }
+                }
+            }
+        });
+
+        // Functionality Tests Chart
+        const funcCtx = document.getElementById("functionalityChart").getContext("2d");
+        const funcData = [{"name":"constructor","count":2},{"name":"existingUserChe...","count":3},{"name":"nameAndCodeChec...","count":5},{"name":"nameAndCodeChec...","count":5},{"name":"getDepartmentRe...","count":2},{"name":"departmentStatu...","count":4},{"name":"updateDepartmen...","count":2},{"name":"validateCreateD...","count":3},{"name":"validateUpdateD...","count":5},{"name":"logFunction()","count":6},{"name":"Integration Tes...","count":2},{"name":"create()","count":4},{"name":"getDepartmentBy...","count":3},{"name":"update()","count":3},{"name":"departmentFindA...","count":3},{"name":"deactivate()","count":2},{"name":"activate()","count":1},{"name":"departmentLogFi...","count":1},{"name":"root","count":1},{"name":"create() - POST...","count":4},{"name":"findAll() - GET...","count":4},{"name":"findOne() - GET...","count":3},{"name":"update() - PATC...","count":3},{"name":"deactive() - PA...","count":2},{"name":"activate() - PA...","count":2},{"name":"findLogAll() - ...","count":1},{"name":"downloadDepartm...","count":3}];
+        
+        new Chart(funcCtx, {
+            type: "bar",
+            data: {
+                labels: funcData.map(f => f.name),
+                datasets: [{
+                    label: "Number of Tests",
+                    data: funcData.map(f => f.count),
+                    backgroundColor: "rgba(102, 126, 234, 0.7)",
+                    borderColor: "rgba(102, 126, 234, 1)",
+                    borderWidth: 2,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        
+    </script>
+</body>
+</html>

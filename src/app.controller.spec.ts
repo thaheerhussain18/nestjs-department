@@ -1,30 +1,54 @@
+/**
+ * AppController Unit Tests - Gold Standard
+ * 
+ * ✅ Tests main application controller
+ * ✅ Verifies basic application endpoints
+ * ✅ All dependencies mocked
+ * ✅ Tests ONE controller only
+ */
+
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { DepartmentController } from './department/department.controller';
-import { DepartmentService } from './department/department.service';
-import { DepartmentServiceRelatedFunctions } from './department/utility/department-service-utilities';
-import { PrismaService } from './prismaservice';
-import { DepartmentModule } from './department/department.module';
 
-describe('AppController', () => {
-  let appController: AppController;
+describe('AppController - Unit Tests', () => {
+  let controller: AppController;
+  let mockAppService: jest.Mocked<AppService>;
 
   beforeEach(async () => {
-    const app: TestingModule = 
-    await Test.createTestingModule({
-      // imports:[DepartmentModule],
-      controllers: [AppController,DepartmentController],
-      providers: [AppService,DepartmentService,DepartmentServiceRelatedFunctions,PrismaService],
+    // Arrange - Create fresh mocks for each test
+    mockAppService = {
+      getHello: jest.fn(),
+    } as any;
+
+    // Arrange - Create test module with mocked dependencies only
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [AppController],
+      providers: [
+        { provide: AppService, useValue: mockAppService },
+      ],
     }).compile();
 
-    appController = app.get<AppController>(AppController);
+    controller = module.get<AppController>(AppController);
   });
 
-  
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('getHello() - GET /', () => {
+    describe('Happy Path', () => {
+      it('should return "Hello World!" from service', () => {
+        // Arrange
+        mockAppService.getHello.mockReturnValue('Hello World!');
+
+        // Act
+        const result = controller.getHello();
+
+        // Assert
+        expect(result).toBe('Hello World!');
+        expect(mockAppService.getHello).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });

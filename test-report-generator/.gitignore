@@ -1,0 +1,7 @@
+node_modules/
+*.log
+test-results.json
+test-report.html
+.DS_Store
+coverage/
+.env
